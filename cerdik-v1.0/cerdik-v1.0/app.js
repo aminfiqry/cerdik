@@ -124,7 +124,9 @@
     $('quiz-progress').style.width=`${state.index/state.deck.length*100}%`;
     $('quiz-prompt').textContent=q.prompt;
     const options=shuffle(q.options.map((text,index)=>({text,correct:index===q.answerIndex})));
-    const box=$('quiz-options');box.replaceChildren();
+    const box=$('quiz-options');
+    delete box.dataset.answered;
+    box.replaceChildren();
     options.forEach(opt=>{const b=document.createElement('button');b.className='answer-option';b.type='button';b.textContent=opt.text;b.addEventListener('click',()=>answerQuestion(opt.correct,opt.text,b));box.append(b);});
     $('quiz-feedback').classList.add('hidden');$('quiz-next').classList.add('hidden');
   }
