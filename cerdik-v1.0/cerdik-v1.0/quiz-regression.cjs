@@ -24,6 +24,29 @@ function runQuizSessions() {
   const completed = [];
 
   try {
+    const controls = ['profile-select', 'create-profile', 'remove-profile'].map(id => element(id).getBoundingClientRect());
+    check(controls.every(box => Math.abs(box.top - controls[0].top) < 2), 'Profile controls wrap onto separate rows');
+    const checkWidth = () => check(document.documentElement.scrollWidth <= window.innerWidth, 'Horizontal page overflow');
+    checkWidth();
+    const legacy = profile();
+    check(legacy.name === 'Profil ujian' && legacy.xp === 40 && legacy.stars === 2 && legacy.played === 1 &&
+      legacy.sessions.length === 1 && legacy.attempts.length === 1, 'Existing profile or progress was lost');
+    element('settings-button').click();
+    check(visible('settings-panel') && element('settings-profile-name').textContent === legacy.name, 'Profile settings did not open');
+    element('settings-panel').querySelector('[data-home]').click();
+    element('parent-button').click();
+    check(visible('parent-panel') && element('parent-total').textContent === '1', 'Parent dashboard did not show existing attempts');
+    element('parent-panel').querySelector('[data-home]').click();
+    element('learn-button').click();
+    check(visible('learning-panel') && element('learning-visual').children.length > 0, 'Lesson illustration did not load');
+    const topic = element('learning-topic');
+    check(topic.options.length === 8, 'Year 1 mathematics lesson topics are incomplete');
+    topic.value = 'Pecahan';
+    topic.dispatchEvent(new Event('change'));
+    check(element('learning-examples').children.length === 3 && element('learning-example').textContent.includes('roti'),
+      'Topic switch did not render the worked example');
+    checkWidth();
+
     for (const [label, startButton, total] of sessions) {
       if (label === 'exam') {
         const year = element('year-select');
@@ -69,7 +92,12 @@ function runQuizSessions() {
       completed.push(`${label} (${total})`);
       element('finish-panel').querySelector('[data-home]').click();
     }
-    document.body.dataset.regressionResult = `PASS: ${completed.join(', ')}`;
+    element('learn-button').click();
+    const lessonTopic = element('learning-topic').value;
+    element('learning-practice').click();
+    check(visible('quiz-panel') && element('quiz-topic').textContent.startsWith(`${lessonTopic} ·`),
+      'Lesson practice opened the wrong topic');
+    document.body.dataset.regressionResult = `PASS: ${completed.join(', ')} at ${window.innerWidth}px`;
   } catch (error) {
     document.body.dataset.regressionResult = `FAIL: ${error.message}`;
   }
@@ -77,6 +105,7 @@ function runQuizSessions() {
 
 const browser = process.argv[2];
 assert.ok(browser, 'Usage: node quiz-regression.cjs <path to Chrome or Edge>');
+const viewport = process.argv[3] || '1280,900';
 const scratch = mkdtempSync(join(tmpdir(), 'cerdik-quiz-'));
 try {
   const html = readFileSync(join(__dirname, 'index.html'), 'utf8');
@@ -84,11 +113,23 @@ try {
     cpSync(join(__dirname, file), join(scratch, file));
   }
   const page = join(scratch, 'index.html');
-  writeFileSync(page, html.replace('</body>', `<script>(${runQuizSessions})();</script></body>`));
+  const priorProgress = {
+    schema: 1,
+    activeProfile: 'existing',
+    profiles: { existing: {
+      id: 'existing', name: 'Profil ujian', xp: 40, stars: 2, played: 1,
+      attempts: [{ subject: 'Matematik', topic: 'Pecahan', correct: true }],
+      sessions: [{ mode: 'practice', at: '2026-01-01', total: 1, correct: 1, seconds: 30 }],
+    } },
+  };
+  const fixture = `<script>localStorage.setItem('cerdik-progress', ${JSON.stringify(JSON.stringify(priorProgress))});</script>`;
+  writeFileSync(page, html.replace(/<script src=/, `${fixture}<script src=`).replace('</body>', `<script>(${runQuizSessions})();</script></body>`));
   const result = spawnSync(browser, [
     '--headless',
     '--disable-gpu',
     '--no-first-run',
+    `--window-size=${viewport}`,
+    `--force-device-scale-factor=${process.argv[4] || '1'}`,
     `--user-data-dir=${join(scratch, 'profile')}`,
     '--dump-dom',
     pathToFileURL(page).href,

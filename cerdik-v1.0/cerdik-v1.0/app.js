@@ -90,19 +90,33 @@
     'Pemahaman':'Cari maklumat yang disebut dalam petikan. Bezakan jawapan yang tersurat daripada tekaan sendiri.'
   };
   function showNotes(){
-    const topic=$('topic-select').value, subject=state.subject;
-    const questionsForTopic=questions(subject,state.year).filter(q=>!topic||q.topic===topic);
-    const selectedTopic=topic||questionsForTopic[0]?.topic||'Asas';
-    $('learning-title').textContent=`Nota: ${selectedTopic}`;
-    $('learning-context').textContent=`${subject} · Tahun ${state.year}`;
-    const note=noteBook[selectedTopic]||`Fokus pada konsep “${selectedTopic}”. Baca arahan, kenal pasti maklumat penting dan terangkan sebab jawapan sebelum memilihnya.`;
-    $('learning-note').textContent=note;
-    $('learning-examples').replaceChildren();
-    questionsForTopic.slice(0,3).forEach(q=>{const li=document.createElement('li');li.textContent=`${q.prompt} — ${q.explanation}`;$('learning-examples').append(li);});
+    const topics=topicNames(state.subject,state.year);
+    const selector=$('learning-topic');
+    selector.replaceChildren(...topics.map(topic=>new Option(topic,topic)));
+    selector.value=state.topic||topics[0]||'';
+    renderLesson();
     showPanel('learning-panel');
   }
+  function renderLesson(){
+    const subject=state.subject, topic=$('learning-topic').value;
+    const examples=questions(subject,state.year).filter(q=>q.topic===topic);
+    const lesson=subject==='Matematik'&&state.year===1?mathLessons[topic]:undefined;
+    const example=examples[0];
+    $('learning-context').textContent=`${subject} · Tahun ${state.year}`;
+    $('learning-note').textContent=noteBook[topic]||example?.explanation||'Pilih topik untuk mula belajar.';
+    const visual=lesson?.visual||[topic,example?.answer].filter(Boolean);
+    $('learning-visual').replaceChildren(...visual.map(text=>{
+      const tile=document.createElement('span');tile.textContent=text;return tile;
+    }));
+    $('learning-example').textContent=lesson?.prompt||example?.prompt||'';
+    const steps=lesson?.steps||(example?[example.explanation,`Jawapan: ${example.answer}`]:[]);
+    $('learning-examples').replaceChildren(...steps.map(text=>{
+      const step=document.createElement('li');step.textContent=text;return step;
+    }));
+    $('learning-practice').disabled=!examples.length;
+  }
   function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
-  function startQuiz(mode='practice',onlyWrong=false){
+  function startQuiz(mode='practice',onlyWrong=false,topic=state.topic){
     state.mode=mode;state.lastMode=mode;state.sessionStarted=Date.now();state.correct=0;state.index=0;state.sessionAttempts=[];
     let pool;
     if(mode==='challenge'){
@@ -110,7 +124,7 @@
     }else if(onlyWrong){
       const ids=new Set(profile().wrong); pool=subjectsFor(state.year).flatMap(s=>questions(s,state.year)).filter(q=>ids.has(stableId(q)));
       if(!pool.length){alert('Tiada soalan salah untuk tahun ini. Bagus! Cuba latihan biasa.');return;}
-    }else pool=questions(state.subject,state.year).filter(q=>!state.topic||q.topic===state.topic);
+    }else pool=questions(state.subject,state.year).filter(q=>!topic||q.topic===topic);
     state.deck=shuffle(pool).slice(0,mode==='exam'?Math.min(20,pool.length):mode==='challenge'?5:10);
     if(!state.deck.length){alert('Bank soalan untuk pilihan ini belum tersedia.');return;}
     $('quiz-kind').textContent=mode==='exam'?'Latihan format UASA (ringkas)':mode==='challenge'?'Cabaran harian':'Latihan';
@@ -209,6 +223,12 @@
   $('topic-select').addEventListener('change',()=>{state.topic=$('topic-select').value;});
   $('profile-select').addEventListener('change',()=>{store.activeProfile=$('profile-select').value;save();updateHome();});
   $('learn-button').addEventListener('click',showNotes);
+  $('learning-topic').addEventListener('change',renderLesson);
+  $('learning-practice').addEventListener('click',()=>startQuiz('practice',false,$('learning-topic').value));
+  $('settings-button').addEventListener('click',()=>{
+    $('settings-profile-name').textContent=profile().name;
+    showPanel('settings-panel');
+  });
   $('practice-button').addEventListener('click',()=>startQuiz('practice'));
   $('exam-button').addEventListener('click',()=>startQuiz('exam'));
   $('challenge-button').addEventListener('click',()=>startQuiz('challenge'));

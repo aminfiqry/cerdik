@@ -1,5 +1,9 @@
 # Laporan keselarasan kurikulum
 
+## Jom Belajar! v1.1
+
+Contoh baharu merangkumi lapan topik Matematik Tahun 1 yang dipetakan dalam bank sedia ada. Pemilihan topik berpandukan skop KSSR dan rujukan DPK Edisi 3 bagi Matematik Tahap I di bawah. Nota dan contoh dikarang untuk CERDIK! dan belum disemak satu per satu terhadap DSKP atau DPK rasmi. Bagi tahun dan subjek lain, Jom Belajar! menggunakan topik, soalan dan penerangan rintis yang sedia ada. Latihan interaktif memilih soalan daripada bank tahun, subjek dan topik yang dipilih.
+
 ## Keputusan penggunaan
 
 Dokumen ini **tidak mengesahkan liputan penuh DSKP**. Pemeriksaan yang boleh disokong setakat ini hanya menunjukkan kandungan terpilih dalam Matematik Tahun 1 mempunyai kod Standard Pembelajaran dan nota pemetaan di dalam fail `math-year1.js`. README v0.4 memaut salinan DSKP Matematik Tahun 1 yang dihoskan pihak ketiga; pautan itu bukan sumber rasmi KPM dan belum disemak silang satu per satu dengan salinan KPM atau Dokumen Penjajaran Edisi 3.

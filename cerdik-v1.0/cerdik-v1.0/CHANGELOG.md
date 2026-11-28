@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1 — 2026-11-28
+
+- Susun pemilih profil dan ikon tambah/padam sebaris. Letakkan Dashboard Ibu Bapa dan Tetapan Profil di bahagian atas halaman utama.
+- Tambah Jom Belajar! dengan pemilih topik, ilustrasi konsep, contoh penyelesaian dan laluan ke kuiz topik.
+- Tambah contoh asli untuk lapan topik Matematik Tahun 1. Topik lain menggunakan contoh bank sedia ada. Lihat laporan keselarasan untuk status semakan.
+- Kemas kini cache luar talian serta ujian regresi kuiz, paparan responsif dan kemajuan yang disimpan.
+
 ## v1.0 — 2026-11-28
 
 - Reworked the v0.4 page into a responsive, keyboard-accessible learning and parent dashboard.
