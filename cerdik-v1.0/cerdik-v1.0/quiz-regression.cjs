@@ -109,8 +109,12 @@ const viewport = process.argv[3] || '1280,900';
 const scratch = mkdtempSync(join(tmpdir(), 'cerdik-quiz-'));
 try {
   const html = readFileSync(join(__dirname, 'index.html'), 'utf8');
+  const serviceWorker = readFileSync(join(__dirname, 'sw.js'), 'utf8');
   for (const { 1: file } of html.matchAll(/<script src="([^"]+)"><\/script>/g)) {
-    cpSync(join(__dirname, file), join(scratch, file));
+    const path = file.split('?')[0];
+    assert.ok(serviceWorker.includes(`'./${file}'`), `Offline cache is missing ${file}`);
+    if (path === 'app.js' || path === 'lessons.js') assert.notEqual(file, path, `Missing release version for ${file}`);
+    cpSync(join(__dirname, path), join(scratch, path));
   }
   const page = join(scratch, 'index.html');
   const priorProgress = {
@@ -129,7 +133,6 @@ try {
     '--disable-gpu',
     '--no-first-run',
     `--window-size=${viewport}`,
-    `--force-device-scale-factor=${process.argv[4] || '1'}`,
     `--user-data-dir=${join(scratch, 'profile')}`,
     '--dump-dom',
     pathToFileURL(page).href,

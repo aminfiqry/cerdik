@@ -1,5 +1,5 @@
-const CACHE = 'cerdik-v1.1:' + self.registration.scope;
-const APP_FILES = ['./','./index.html','./app.js','./lessons.js','./content.js','./legacy-bm.js','./math-year1.js','./extra.js','./bm.js','./manifest.webmanifest','./icon.svg'];
+const CACHE = 'cerdik-v1.1-r2:' + self.registration.scope;
+const APP_FILES = ['./','./index.html','./app.js?v=1.1','./lessons.js?v=1.1','./content.js','./legacy-bm.js','./math-year1.js','./extra.js','./bm.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('cerdik-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{
