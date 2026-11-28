@@ -1,0 +1,1 @@
+CERDIK v0.4 — Matematik dan Bahasa Melayu Tahun 1–6. Upload semua fail ke Netlify. Bank BM ialah latihan pilihan jawapan asas, bukan liputan penuh DSKP. Kemajuan kekal pada peranti dan origin yang sama.
